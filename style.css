@@ -1,0 +1,128 @@
+/* Basic Design */
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f5f0e8;
+}
+
+/* Navigation Bar */
+
+nav {
+    background-color: #5b3a70;
+    color: white;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+nav h2 {
+    margin: 0;
+}
+
+nav ul {
+    display: flex;
+    list-style: none;
+    gap: 25px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+}
+
+/* Home Section */
+
+#home {
+    text-align: center;
+    padding: 80px 20px;
+}
+
+#home h1 {
+    color: #5b3a70;
+    font-size: 35px;
+}
+
+#home p {
+    color: #444;
+    font-size: 18px;
+}
+
+/* Other Sections */
+
+section:not(#home) {
+    text-align: center;
+    padding: 35px 20px;
+}
+
+section h2 {
+    color: #5b3a70;
+}
+
+/* Buttons */
+
+button {
+    background-color: #5b3a70;
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #80549b;
+}
+
+/* Mobile Screen */
+
+@media (max-width: 600px) {
+    nav {
+        flex-direction: column;
+    }
+
+    nav ul {
+        gap: 12px;
+        padding: 0;
+        flex-wrap: wrap;
+    }
+
+    #home h1 {
+        font-size: 26px;
+    }
+}
+
+/* Skills Cards */
+
+.skill-container {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    flex-wrap: wrap;
+    margin-top: 30px;
+}
+
+.skill-card {
+    background-color: white;
+    width: 250px;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    transition: 0.3s;
+}
+
+.skill-card:hover {
+    transform: translateY(-5px);
+}
+
+.skill-card h3 {
+    color: #5b3a70;
+}
+
+.skill-card p {
+    color: #555555;
+    line-height: 1.5;
+}

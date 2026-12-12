@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard</title>
+    <link rel="stylesheet" href="{{url_for('static',filename='style.css')}}">
+</head>
+<body>
+
+   <header class="dashboard-header">
+        <h2>YouthSkills</h2>
+        {% if session.get('role') == 'admin' %}
+            <a href="/admin">Admin Dashboard</a>
+        {% endif %}
+        <a href="/logout">Logout</a>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+            <h1>Welcome, {{ name }}!</h1>
+            <p>Your journey towards a brighter career starts here.</p>
+        </section>
+
+        <h2 class="section-heading">Explore Your Opportunities</h2>
+
+        <section class="dashboard-grid">
+
+            <div class="feature-card">
+                <h2>Explore Skills</h2>
+                <p>Improve your programming, communication and digital skills.</p>
+                <a href="/skills">Explore Now →</a>
+            </div>
+
+            <div class="feature-card">
+                <h2>Find Internships</h2>
+                <p>Discover opportunities and gain practical experience.</p>
+                <a href="/internships">Find Now →</a>
+            </div>
+
+            <div class="feature-card">
+                <h2>Resume Preparation</h2>
+                <p>Learn to create a professional resume for your career.</p>
+                <a href="/resume">Prepare Now →</a>
+            </div>
+
+            <div class="feature-card">
+                <h2>Skill Assessment</h2>
+                <p>Test your knowledge ant check your skill level.</p>
+                <a href="/quiz">Prepare Now →</a>
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

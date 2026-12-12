@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Assessment</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="dashboard-header">
+    <h2>YouthSkills</h2>
+    <a href="/dashboard">Back to Dashboard</a>
+</header>
+
+<main class="dashboard-container">
+
+    <section class="welcome-section">
+        <h1>Skill Assessment Quiz</h1>
+        <p>Test your basic digital and employability skills.</p>
+    </section>
+
+    {% if score is defined %}
+        <div class="feature-card">
+            <h2>Your Result</h2>
+            <h1>{{ score }} / {{ total }}</h1>
+            <p>You have completed the assessment!</p>
+        </div>
+    {% endif %}
+
+    <form action="/quiz" method="POST">
+        <div class="feature-card">
+            <h2>Select Assessment Type</h2>
+
+            <label>
+                <input type="radio" name="assessment_type" value="pre-test" required>
+                Pre-test (Before Learning)
+            </label>
+
+            <label>
+                <input type="radio" name="assessment_type" value="post-test" required>
+                Post-test (After Learning)
+            </label>
+        </div>
+
+        <div class="feature-card">
+            <h2>1. What does HTML stand for?</h2>
+            <label><input type="radio" name="q1" value="a" required> Hyper Text Markup Language</label>
+            <label><input type="radio" name="q1" value="b"> High Text Machine Language</label>
+            <label><input type="radio" name="q1" value="c"> Hyper Tool Multi Language</label>
+        </div>
+
+        <div class="feature-card">
+            <h2>2. Which software is used to create spreadsheets?</h2>
+            <label><input type="radio" name="q2" value="a" required> MS Word</label>
+            <label><input type="radio" name="q2" value="b"> MS Excel</label>
+            <label><input type="radio" name="q2" value="c"> Paint</label>
+        </div>
+
+        <div class="feature-card">
+            <h2>3. What is the best way to communicate professionally?</h2>
+            <label><input type="radio" name="q3" value="a" required> Using rude language</label>
+            <label><input type="radio" name="q3" value="b"> Speaking clearly and respectfully</label>
+            <label><input type="radio" name="q3" value="c"> Not listening to others</label>
+        </div>
+
+        <div class="feature-card">
+            <h2>4. What should a strong password contain?</h2>
+            <label><input type="radio" name="q4" value="a" required> Only your name</label>
+            <label><input type="radio" name="q4" value="b"> 123456</label>
+            <label><input type="radio" name="q4" value="c"> A mix of letters, numbers and symbols</label>
+        </div>
+
+        <div class="feature-card">
+            <h2>5. What should you include in a resume?</h2>
+            <label><input type="radio" name="q5" value="a" required> Education and skills</label>
+            <label><input type="radio" name="q5" value="b"> Only hobbies</label>
+            <label><input type="radio" name="q5" value="c"> Unrelated information</label>
+        </div>
+
+        <div class="feature-card">
+            <h2>6. What is the purpose of a web browser?</h2>
+            <label><input type="radio" name="q6" value="a" required> To browse websites</label>
+            <label><input type="radio" name="q6" value="b"> To create databases</label>
+            <label><input type="radio" name="q6" value="c"> To edit videos</label>
+        </div>
+
+        <div class="feature-card">
+            <h2>7. Which of these is a programming language?</h2>
+            <label><input type="radio" name="q7" value="a" required> HTML</label>
+            <label><input type="radio" name="q7" value="b"> Python</label>
+            <label><input type="radio" name="q7" value="c"> Google</label>
+        </div>
+
+        <div class="feature-card">
+            <h2>8. Which is an example of good communication?</h2>
+            <label><input type="radio" name="q8" value="a" required> Interrupting others</label>
+            <label><input type="radio" name="q8" value="b"> Listening carefully</label>
+            <label><input type="radio" name="q8" value="c"> Ignoring feedback</label>
+        </div>
+
+        <div class="feature-card">
+            <h2>9. What should you include in a professional email?</h2>
+            <label><input type="radio" name="q9" value="a" required> A clear subject</label>
+            <label><input type="radio" name="q9" value="b"> Only emojis</label>
+            <label><input type="radio" name="q9" value="c"> No greeting</label>
+        </div>
+
+        <div class="feature-card">
+            <h2>10. Where can students search for internships?</h2>
+            <label><input type="radio" name="q10" value="a" required> Gaming websites</label>
+            <label><input type="radio" name="q10" value="b"> Internship platforms</label>
+            <label><input type="radio" name="q10" value="c"> Music websites</label>
+        </div>
+
+        <button type="submit">Submit Assessment</button>
+
+    </form>
+
+</main>
+
+</body>
+</html>

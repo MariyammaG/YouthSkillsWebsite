@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore Skills</title>
+    <link rel="stylesheet" href="{{url_for('static',filename='style.css')}}">
+</head>
+<body>
+
+    <header class="dashboard-header">
+        <h2>YouthSkills</h2>
+        <a href="/dashboard">Back to Dashboard</a>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+            <h1>Explore Your Skills</h1>
+            <p>Learn new skills, improve your knowledge and prepare for your career.</p>
+        </section>
+
+        <h2 class="section-heading">Choose Your Learning Area</h2>
+
+        <section class="dashboard-grid">
+
+            <div class="feature-card">
+                <h2>Programming Skills</h2>
+                <p>Learn C, Python, Java and Web Development.</p>
+                <a href="/programming">Explore Programming →</a>
+            </div>
+
+            <div class="feature-card">
+                <h2>Communication Skills</h2>
+                <p>Improve speaking, writing and presentation skills.</p>
+                <a href="communication">Explore Communication →</a>
+            </div>
+
+            <div class="feature-card">
+                <h2>Digital Skills</h2>
+                <p>Learn computer basics, internet and digital tools.</p>
+                <a href="/digital">Explore Digital Skills →</a>
+            </div>
+        </section>
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Youth Skill Development</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav>
+        <h2>YouthSkills</h2>
+        <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="skills">Skills</a></li>
+            <li><a href="#internships">Internships</a></li>
+            <li><a href="#about">About</a></li>
+        </ul>
+    </nav>
+    <!-- Home Section -->
+    <section id="home">
+        <h1>Build Your Skills, Build Your Future!</h1>
+        <p>
+            Learn new skills, improve your knowledge and discover internship opportunities.
+        </p>
+        <button onclick="showMessage()">
+            Get Started
+        </button>
+    </section>
+    <!-- Skills section-->
+    <section id="skills">
+        <h2>Explore Our Skills</h2>
+        <p>Choose a skill and start learning</p>
+        <div class="skill-container">
+            <div class="skill-card">
+                <h3>Programming</h3>
+                <p>Learn C, Java, Python and Web Development.</p>
+                <button onclick="learnSkill('Programming')">Explore</button>
+            </div>
+
+            <div class="skill-card">
+                <h3>Communication</h3>
+                <p>Improve speaking, writing and presentation skills.</p>
+                <button onclick="learnSkill('Communication')">Explore</button>
+            </div>
+
+            <div class="skill-card">
+                <h3>Digital Skills</h3>
+                <p>Learn computer basics and digital tools.</p>
+                <button onclick="learnSkill('Digital Skills')">Explore</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Internship section -->
+    <section id="internships">
+        <h2>Find Internships</h2>
+        <p>
+           Explore internship opportunities and gain experince.
+        </p>
+    </section>
+
+    <!-- About section-->
+     <section id="about">
+        <h2>About our Project</h2>
+        <p>
+            Our aim is to help students and youth develop skills and improve carrer opportunities.
+        </p>
+    </section>
+
+    <script src="script.js"></script>
+</body>
+</html>

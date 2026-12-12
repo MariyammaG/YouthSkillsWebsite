@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Communication Skills - YouthSkills</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .communication-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        .communication-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+        }
+
+        .communication-card:hover {
+            transform: translateY(-6px);
+        }
+
+        .communication-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .communication-content {
+            padding: 20px;
+        }
+
+        .communication-content h2 {
+            margin-bottom: 10px;
+        }
+
+        .communication-content p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .explore-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: #6655c7;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .explore-btn:hover {
+            background: #4938a5;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="dashboard-header">
+    <h2>YouthSkills</h2>
+    <a href="/skills">Back to Skills</a>
+</header>
+
+<main class="dashboard-container">
+
+    <section class="welcome-section">
+        <h1>Communication Skills</h1>
+        <p>Learn, practise and improve your communication skills for a successful career.</p>
+    </section>
+
+    <h2 class="section-heading">Explore Learning Areas</h2>
+
+    <section class="communication-grid">
+
+        <div class="communication-card">
+            <img src="{{ url_for('static', filename='images/speaking.jpeg') }}" alt="Speaking Skills">
+            <div class="communication-content">
+                <h2>Speaking Skills</h2>
+                <p>Improve your speaking confidence, public speaking and ability to express ideas clearly.</p>
+                <a href="/speaking" class="explore-btn">Explore →</a>
+            </div>
+        </div>
+
+        <div class="communication-card">
+            <img src="{{ url_for('static', filename='images/writing.jpeg') }}" alt="Writing Skills">
+            <div class="communication-content">
+                <h2>Writing Skills</h2>
+                <p>Learn professional email writing, grammar and effective written communication.</p>
+                <a href="/writing" class="explore-btn">Explore →</a>
+            </div>
+        </div>
+
+        <div class="communication-card">
+            <img src="{{ url_for('static', filename='images/presentation.jpeg') }}" alt="Presentation Skills">
+            <div class="communication-content">
+                <h2>Presentation Skills</h2>
+                <p>Learn how to prepare presentations and explain your ideas confidently.</p>
+                <a href="/presentation" class="explore-btn">Explore →</a>
+            </div>
+        </div>
+
+        <div class="communication-card">
+            <img src="{{ url_for('static', filename='images/interview.jpeg') }}" alt="Interview Skills">
+            <div class="communication-content">
+                <h2>Interview Skills</h2>
+                <p>Prepare for job interviews, answer questions and improve your confidence.</p>
+                <a href="/interview" class="explore-btn">Explore →</a>
+            </div>
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

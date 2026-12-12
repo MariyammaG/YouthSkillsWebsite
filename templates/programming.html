@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Programming Skills - YouthSkills</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <header class="dashboard-header">
+        <h2>YouthSkills</h2>
+        <a href="/skills">Back to Skills</a>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+            <h1>Programming Skills</h1>
+            <p>Start learning programming and develop your coding knowledge.</p>
+        </section>
+
+        <h2 class="section-heading">Choose a Programming Language</h2>
+
+        <section class="dashboard-grid">
+
+            <!-- C Programming -->
+            <div class="feature-card">
+                <h2>C Programming</h2>
+
+                <p><strong>What is C?</strong></p>
+                <p>C is a general-purpose programming language used to develop software and system applications.</p>
+
+                <p><strong>Why learn C?</strong></p>
+                <p>It helps beginners understand how programming works and improves logical thinking.</p>
+
+                <p><strong>Important Topics:</strong></p>
+                <ul>
+                    <li>Variables and Data Types</li>
+                    <li>Operators and Expressions</li>
+                    <li>If-Else and Switch</li>
+                    <li>Loops</li>
+                    <li>Arrays and Strings</li>
+                    <li>Functions and Pointers</li>
+                </ul>
+
+                <p><strong>Example:</strong></p>
+                <pre><code>#include &lt;stdio.h&gt;
+
+int main() {
+    int a = 10;
+    int b = 20;
+
+    printf("%d", a + b);
+
+    return 0;
+}</code></pre>
+
+                <p><strong>Output:</strong></p>
+                <pre><code>30</code></pre>
+
+                <p><strong>Uses:</strong> Operating systems, embedded systems and system software.</p>
+                <p><strong>Level:</strong> Beginner</p>
+            </div>
+
+            <!-- Python Programming -->
+            <div class="feature-card">
+                <h2>Python Programming</h2>
+
+                <p><strong>What is Python?</strong></p>
+                <p>Python is a simple, high-level programming language with easy-to-read syntax.</p>
+
+                <p><strong>Why learn Python?</strong></p>
+                <p>It is beginner-friendly and useful in many technology fields.</p>
+
+                <p><strong>Important Topics:</strong></p>
+                <ul>
+                    <li>Variables and Data Types</li>
+                    <li>Input and Output</li>
+                    <li>Conditional Statements</li>
+                    <li>Loops</li>
+                    <li>Lists and Dictionaries</li>
+                    <li>Functions</li>
+                </ul>
+
+                <p><strong>Example:</strong></p>
+                <pre><code>a = 20
+b = 20
+print(a + b)</code></pre>
+
+                <p><strong>Output:</strong></p>
+                <pre><code>40</code></pre>
+
+                <p><strong>Uses:</strong> Web development, automation, data science and AI.</p>
+                <p><strong>Level:</strong> Beginner</p>
+            </div>
+
+            <!-- Java Programming -->
+            <div class="feature-card">
+                <h2>Java Programming</h2>
+
+                <p><strong>What is Java?</strong></p>
+                <p>Java is an object-oriented programming language used to build applications.</p>
+
+                <p><strong>Why learn Java?</strong></p>
+                <p>It helps students understand object-oriented programming and application development.</p>
+
+                <p><strong>Important Topics:</strong></p>
+                <ul>
+                    <li>Variables and Data Types</li>
+                    <li>Operators</li>
+                    <li>Conditions and Loops</li>
+                    <li>Classes and Objects</li>
+                    <li>Inheritance</li>
+                    <li>Polymorphism</li>
+                </ul>
+
+                <p><strong>Example:</strong></p>
+                <pre><code>class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello World");
+    }
+}</code></pre>
+
+                <p><strong>Output:</strong></p>
+                <pre><code>Hello World</code></pre>
+
+                <p><strong>Uses:</strong> Enterprise software, backend systems and Android development.</p>
+                <p><strong>Level:</strong> Beginner</p>
+            </div>
+
+            <!-- Web Development -->
+            <div class="feature-card">
+                <h2>Web Development</h2>
+
+                <p><strong>What is Web Development?</strong></p>
+                <p>Web development is the process of creating websites and web applications.</p>
+
+                <p><strong>Why learn Web Development?</strong></p>
+                <p>It helps students create websites, online platforms and interactive applications.</p>
+
+                <p><strong>Important Technologies:</strong></p>
+                <ul>
+                    <li>HTML – Creates webpage structure</li>
+                    <li>CSS – Adds design and styling</li>
+                    <li>JavaScript – Adds interactivity</li>
+                    <li>Backend – Handles server-side operations</li>
+                    <li>Database – Stores information</li>
+                </ul>
+
+                <p><strong>Example:</strong></p>
+                <pre><code>&lt;h1&gt;Hello Students!&lt;/h1&gt;
+&lt;p&gt;Welcome to my website.&lt;/p&gt;</code></pre>
+
+                <p><strong>Output:</strong></p>
+                <pre><code>Hello Students! Welcome to my website.</code></pre>
+
+                <p><strong>Uses:</strong> Educational websites, shopping websites and web applications.</p>
+                <p><strong>Level:</strong> Beginner</p>
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

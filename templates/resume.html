@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Preparation</title>
+    <link rel="stylesheet" href="{{url_for('static',filename='style.css')}}">
+</head>
+<body>
+
+    <header class="dashboard-header">
+        <h2>YouthSkills</h2>
+        <a href="/dashboard">Back to Dashboard</a>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+            <h1>Resume Preparation</h1>
+            <p>Build a professional resume and get ready for your career.</p>
+        </section>
+
+        <h2 class="section-heading">How to Create Your Resume</h2>
+
+        <section class="dashboard-grid">
+
+            <div class="feature-card">
+                <h2>01. Personal Details</h2>
+                <p>Add your name, email address and contact details.</p>
+            </div>
+
+            <div class="feature-card">
+                <h2>02. Career Objective</h2>
+                <p>Write a short statement about your career goals.</p>
+            </div>
+
+            <div class="feature-card">
+                <h2>03. Education</h2>
+                <p>Mention your college, course and qualifications.</p>
+            </div>
+
+            <div class="feature-card">
+                <h2>04. Technical Skills</h2>
+                <p>List programming languages and technical skills.</p>
+            </div>
+
+            <div class="feature-card">
+                <h2>05. Projects</h2>
+                <p>Include your academic and personal projects.</p>
+            </div>
+
+            <div class="feature-card">
+                <h2>06. Certifications</h2>
+                <p>Add your completed courses and certifications.</p>
+            </div>
+        </section>
+
+        <section class="welcome-section">
+            <h1>Build Your Resume</h1>
+            <p>Create your own professional resume here.</p>
+        </section>
+
+        <section class="feature-card">
+            <form id="resumeForm">
+
+                <h2>1. Personal Details</h2>
+                <input type="text" id="name" placeholder="Full Name" required>
+                <input type="email" id="email" placeholder="Email Address" required>
+                <input type="tel" id="phone" placeholder="Phone Number" required>
+                <label for="photo">upload Profile Photo</label>
+                <input type="file" id="photo" accept="image/*">
+                <input type="text" id="address" placeholder="Address">
+                
+                <h2>2. Education Details</h2>
+                <input type="text" id="college" placeholder="College Name" required>
+                <input type="text" id="course" placeholder="Course / Degree" required>
+                <input type="text" id="year" placeholder="Year of Study">
+
+                <h2>3. Career Objective</h2>
+                <textarea id="objective"
+                placeholder="Write your career objective"
+                required></textarea>
+
+                <h2>4. Technical Skills</h2>
+                <textarea id="skills"
+                placeholder="Example: C, Python, HTML, CSS, JavaScript"
+                required></textarea>
+
+                <h2>5. Projects</h2>
+                <textarea id="projects"
+                placeholder="Enter your academic or personal projects"></textarea>
+
+                <h2>6. Certifications</h2>                
+                <textarea id="certifications"
+                placeholder="Enter your completed courses and certifications"></textarea>
+
+                <button type="submit">Generate Resume</button>
+
+            </form>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='resume.js')}}"></script>
+</body>
+</html>

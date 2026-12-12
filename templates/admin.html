@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="dashboard-header">
+    <h2>YouthSkills Admin</h2>
+    <a href="/dashboard">Back to Dashboard</a>
+</header>
+
+<main class="dashboard-container">
+
+    <section class="welcome-section">
+        <h1>Student Monitoring Dashboard</h1>
+        <p>Monitor student participation and learning activities.</p>
+    </section>
+
+    <section class="dashboard-grid">
+
+        <div class="feature-card">
+            <h2>Total Students</h2>
+            <h1>{{ student_count }}</h1>
+        </div>
+
+        <div class="feature-card">
+            <h2>Total Activities</h2>
+            <h1>{{ activity_count }}</h1>
+        </div>
+
+        <div class="feature-card">
+            <h2>Active Students</h2>
+            <h1>{{ participation_count }}</h1>
+        </div>
+
+        <div class="feature-card">
+            <h2>Completed Assessments</h2>
+            <h1>{{ quiz_count }}</h1>
+        </div>
+
+        <div class="feature-card">
+            <h2>Average Quiz Score</h2>
+            <h1>{{ average_score }} / 5</h1>
+            </div>
+
+    </section>
+
+    <h2 class="section-heading">Most Visited Learning Areas</h2>
+
+    <section class="dashboard-grid">
+        {% for item in popular_activities %}
+        <div class="feature-card">
+            <h2>{{ item.activity_name }}</h2>
+            <p>Total Visits: {{ item.total_visits }}</p>
+        </div>
+        {% endfor %}
+    </section> 
+
+    <h2 class="section-heading">Recent Student Activities</h2>
+
+    <div class="feature-card">
+        <table border="1" cellpadding="10" width="100%">
+            <tr>
+                <th>Student ID</th>
+                <th>Activity</th>
+                <th>Date</th>
+            </tr>
+
+            {% for activity in activities %}
+            <tr>
+                <td>{{ activity.user_id }}</td>
+                <td>{{ activity.activity_name }}</td>
+                <td>{{ activity.activity_date }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <h2 class="section-heading">Student Quiz Results</h2>
+
+    <div class="feature-card">
+        <table border="1" cellpadding="10" width="100%">
+            <tr>
+                <th>Student Name</th>
+                <th>Score</th>
+                <th>Assessment Type</th>
+                <th>Date</th>
+            </tr>
+
+            {% for result in quiz_results %}
+            <tr>
+                <td>{{ result.full_name }}</td>
+                <td>{{ result.score }} / {{ result.total_questions }}</td>
+                <td>{{ result.assessment_type }}</td>
+                <td>{{ result.attempted_at }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <h2 class="section-heading">Pre-test vs Post-test Comparison</h2>
+
+    <section class="dashboard-grid">
+
+        {% for item in score_comparison %}
+        <div class="feature-card">
+            <h2>{{ item.full_name }}</h2>
+
+            <p>Pre-test Score:
+            {{ item.pre_score if item.pre_score is not none else 'Not attempted' }}
+            </p>
+
+            <p>Post-test Score:
+            {{ item.post_score if item.post_score is not none else 'Not attempted' }}
+            </p>
+
+            {% if item.pre_score is not none and item.post_score is not none %}
+                <p>
+                    Score improvement:
+                    {{ item.improvement }} marks
+                </p>
+
+            {% else %}
+                <P>Score Improvement: Not available</P>
+            
+            {% endif %}
+        </div>
+        {% endfor %}
+
+    </section>
+</main>
+<section class="feature-card">
+    <h2>Student Participation Report</h2>
+    <p>Monitor student learning activities and engagement.</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Student Name</th>
+                <th>Total Activities</th>
+                <th>Sections Visited</th>
+                <th>Assessments Completed</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for student in participation_report %}
+            <tr>
+                <td>{{ student.full_name }}</td>
+                <td>{{ student.total_activities }}</td>
+                <td>{{ student.sections_visited }}</td>
+                <td>{{ student.assessments_completed }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+</section>  <!-- Existing Participation Report ends here -->
+
+<!-- Paste new Progress Report below -->
+
+<section class="feature-card">
+    <h2>Individual Student Progress Report</h2>
+    <p>Monitor each student's pre-test and post-test performance.</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Student Name</th>
+                <th>Assessment Type</th>
+                <th>Score</th>
+                <th>Total Questions</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in student_progress %}
+            <tr>
+                <td>{{ student.full_name }}</td>
+                <td>{{ student.assessment_type }}</td>
+                <td>{{ student.score }}</td>
+                <td>{{ student.total_questions }}</td>
+                <td>{{ student.attempted_at }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+</body>
+</html>
