@@ -16,10 +16,14 @@ app.secret_key = os.environ.get(
 
 def get_db_connection():
     return mysql.connector.connect(
-        host=os.environ.get("DB_HOST", "localhost"),
-        user=os.environ.get("DB_USER", "root"),
+        host=os.environ.get("DB_HOST"),
+        port=int(os.environ.get("DB_PORT", "4000")),
+        user=os.environ.get("DB_USER"),
         password=os.environ.get("DB_PASSWORD"),
-        database=os.environ.get("DB_NAME", "youth_skills_db")
+        database=os.environ.get("DB_NAME", "youth_skills_db"),
+        ssl_ca=os.path.join(os.path.dirname(__file__), "ca.pem"),
+        ssl_verify_cert=True,
+        ssl_verify_identity=True
     )
 
 def log_activity(activity_name):
@@ -94,7 +98,7 @@ def login():
 
         try:
             cursor.execute(
-                "SELECT * FROM users WHERE email = %s",
+                "SELECT id, full_name, email, password, role FROM users WHERE email = %s",
                 (email,)
             )
 
@@ -103,7 +107,7 @@ def login():
             if user and check_password_hash(user["password"], password):
                 session["user_name"] = user["full_name"]
                 session["user_id"] = user["id"]
-                session["role"] = user["role"]
+                session["role"] = user.get("role") or "student"
 
                 return redirect("/dashboard")
 
@@ -114,7 +118,6 @@ def login():
             db.close()
 
     return render_template("login.html")
-
 
 @app.route("/dashboard")
 def dashboard():
