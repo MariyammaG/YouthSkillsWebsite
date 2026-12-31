@@ -3,15 +3,26 @@ from dotenv import load_dotenv
 from flask import Flask, render_template, request, session, redirect
 import mysql.connector
 from werkzeug.security import generate_password_hash, check_password_hash
+import secrets
+import hashlib
+import hmac
+import time
+import smtplib
+from email.message import EmailMessage
+from datetime import datetime, timedelta
+import random
 
 load_dotenv()
+MAIL_USERNAME = os.getenv("MAIL_USERNAME")
+MAIL_PASSWORD = os.getenv("MAIL_PASSWORD")
+MAIL_DEFAULT_SENDER = os.getenv("MAIL_DEFAULT_SENDER")
+
+OTP_EXPIRY = 300  # 5 minutes
 
 app = Flask(__name__)
 
-app.secret_key = os.environ.get(
-    "FLASK_SECRET_KEY",
-    "change-this-to-a-new-random-secret"
-)
+app.secret_key = os.environ[
+    "FLASK_SECRET_KEY"]
 
 
 def get_db_connection():
@@ -45,10 +56,34 @@ def log_activity(activity_name):
         cursor.close()
         db.close()
 
+def send_otp_email(receiver_email, otp):
+    msg = EmailMessage()
+
+    msg["Subject"] = "YouthSkills - Password Reset OTP"
+    msg["From"] = MAIL_DEFAULT_SENDER
+    msg["To"] = receiver_email
+
+    msg.set_content(f"""
+Hello,
+
+Your YouthSkills password reset OTP is: {otp}
+
+This OTP is valid for 5 minutes.
+
+Thank you,
+YouthSkills Team
+""")
+
+    with smtplib.SMTP("smtp.gmail.com", 587, timeout=30) as server:
+        server.ehlo()
+        server.starttls()
+        server.ehlo()
+        server.login(MAIL_USERNAME, MAIL_PASSWORD)
+        server.send_message(msg)
 
 @app.route("/")
 def home():
-    return render_template("register.html")
+    return render_template("index.html")
 
 
 @app.route("/register", methods=["GET", "POST"])
@@ -60,7 +95,10 @@ def register():
         confirm_password = request.form["confirm_password"]
 
         if password != confirm_password:
-            return "Passwords do not match!"
+            return render_template(
+                "register.html",
+                error="Passwords do not match!"
+            )
 
         hashed_password = generate_password_hash(password)
 
@@ -75,10 +113,16 @@ def register():
             cursor.execute(query, (full_name, email, hashed_password))
             db.commit()
 
-            return "Registration Successful!"
+            return render_template(
+                "register.html",
+                success="Registration Successful! You can now Login."
+            )
 
         except mysql.connector.IntegrityError:
-            return "This email is already registered!"
+            return render_template(
+                "register.html",
+                error="This email is already registered!"
+            )
 
         finally:
             cursor.close()
@@ -90,7 +134,7 @@ def register():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        email = request.form["email"]
+        email = request.form["email"].strip()
         password = request.form["password"]
 
         db = get_db_connection()
@@ -98,7 +142,8 @@ def login():
 
         try:
             cursor.execute(
-                "SELECT id, full_name, email, password, role FROM users WHERE email = %s",
+                """SELECT id, full_name, email, password, role
+                   FROM users WHERE email = %s""",
                 (email,)
             )
 
@@ -111,7 +156,10 @@ def login():
 
                 return redirect("/dashboard")
 
-            return "Invalid email or password!"
+            return render_template(
+                "login.html",
+                error="Invalid email or password. Please try again!"
+            )
 
         finally:
             cursor.close()
@@ -121,41 +169,243 @@ def login():
 
 @app.route("/dashboard")
 def dashboard():
-    if "user_name" not in session:
+    if "user_id" not in session:
         return redirect("/login")
 
     return render_template(
         "dashboard.html",
-        name=session["user_name"]
+        user_name=session.get("user_name", "Student")
     )
 
+@app.route("/forgot-password", methods=["GET", "POST"])
+def forgot_password():
+    if request.method == "POST":
+        email = request.form["email"].strip()
+
+        db = get_db_connection()
+        cursor = db.cursor(dictionary=True)
+
+        try:
+            cursor.execute(
+                "SELECT id FROM users WHERE email = %s",
+                (email,)
+            )
+            user = cursor.fetchone()
+
+            if not user:
+                return render_template(
+                    "forgot_password.html",
+                    error="If this email is registered, an OTP will be sent."
+                )
+
+            otp = str(secrets.randbelow(900000) + 100000)
+
+            otp_hash = hashlib.sha256(
+                otp.encode()
+            ).hexdigest()
+
+            expiry = datetime.now() + timedelta(minutes=5)
+
+            cursor.execute(
+                "DELETE FROM password_reset_otps WHERE email = %s",
+                (email,)
+            )
+
+            cursor.execute(
+                """INSERT INTO password_reset_otps
+                   (email, otp_hash, expires_at, attempts)
+                   VALUES (%s, %s, %s, 0)""",
+                (email, otp_hash, expiry)
+            )
+            db.commit()
+
+            session.pop("reset_otp_verified", None)
+            session["reset_email"] = email
+
+            try:
+                send_otp_email(email, otp)
+            except Exception as e:
+                print("OTP EMAIL ERROR:", repr(e))
+
+                cursor.execute(
+                    "DELETE FROM password_reset_otps WHERE email = %s",
+                    (email,)
+                )
+                db.commit()
+
+                session.pop("reset_email", None)
+
+                return render_template(
+                    "forgot_password.html",
+                    error="Unable to send OTP. Please try again."
+                )
+
+            return redirect("/verify-otp")
+
+        finally:
+            cursor.close()
+            db.close()
+
+    return render_template("forgot_password.html")
+
+@app.route("/verify-otp", methods=["GET", "POST"])
+def verify_otp():
+    if "reset_email" not in session:
+        return redirect("/forgot-password")
+
+    if request.method == "POST":
+        entered_otp = request.form["otp"].strip()
+        email = session["reset_email"]
+
+        db = get_db_connection()
+        cursor = db.cursor(dictionary=True)
+
+        try:
+            cursor.execute(
+                """SELECT otp_hash, expires_at, attempts
+                   FROM password_reset_otps
+                   WHERE email = %s""",
+                (email,)
+            )
+            otp_record = cursor.fetchone()
+
+            if not otp_record:
+                session.pop("reset_email", None)
+                return render_template(
+                    "verify_otp.html",
+                    error="OTP not found. Please request a new OTP."
+                )
+
+            if datetime.now() > otp_record["expires_at"]:
+                cursor.execute(
+                    "DELETE FROM password_reset_otps WHERE email = %s",
+                    (email,)
+                )
+                db.commit()
+                session.pop("reset_email", None)
+
+                return render_template(
+                    "verify_otp.html",
+                    error="OTP expired. Please request a new OTP."
+                )
+
+            if otp_record["attempts"] >= 5:
+                cursor.execute(
+                    "DELETE FROM password_reset_otps WHERE email = %s",
+                    (email,)
+                )
+                db.commit()
+                session.pop("reset_email", None)
+
+                return render_template(
+                    "verify_otp.html",
+                    error="Too many attempts. Please request a new OTP."
+                )
+
+            cursor.execute(
+                """UPDATE password_reset_otps
+                   SET attempts = attempts + 1
+                   WHERE email = %s""",
+                (email,)
+            )
+            db.commit()
+
+            entered_hash = hashlib.sha256(
+                entered_otp.encode()
+            ).hexdigest()
+
+            if hmac.compare_digest(
+                entered_hash,
+                otp_record["otp_hash"]
+            ):
+                session["reset_otp_verified"] = True
+                return redirect("/reset-password")
+
+            return render_template(
+                "verify_otp.html",
+                error="Incorrect OTP. Please try again."
+            )
+
+        finally:
+            cursor.close()
+            db.close()
+
+    return render_template("verify_otp.html")
+
+@app.route("/reset-password", methods=["GET", "POST"])
+def reset_password():
+    if not session.get("reset_otp_verified") or not session.get("reset_email"):
+        return redirect("/forgot-password")
+
+    if request.method == "POST":
+        password = request.form["password"]
+        confirm_password = request.form["confirm_password"]
+
+        if password != confirm_password:
+            return render_template(
+                "reset_password.html",
+                error="Passwords do not match!"
+            )
+
+        email = session["reset_email"]
+        hashed_password = generate_password_hash(password)
+
+        db = get_db_connection()
+        cursor = db.cursor()
+
+        try:
+            cursor.execute(
+                "UPDATE users SET password = %s WHERE email = %s",
+                (hashed_password, email)
+            )
+
+            if cursor.rowcount != 1:
+                db.rollback()
+                return render_template(
+                    "reset_password.html",
+                    error="Unable to update password. Please try again."
+                )
+
+            cursor.execute(
+                "DELETE FROM password_reset_otps WHERE email = %s",
+                (email,)
+            )
+
+            db.commit()
+
+            session.pop("reset_email", None)
+            session.pop("reset_otp_verified", None)
+
+            return render_template(
+                "reset_password.html",
+                success="Password changed successfully! Please login."
+            )
+
+        finally:
+            cursor.close()
+            db.close()
+
+    return render_template("reset_password.html")
 
 @app.route("/skills")
 def skills():
-    if "user_name" not in session:
+    if "user_id" not in session:
         return redirect("/login")
 
-    log_activity("Visited Skills")
     return render_template("skills.html")
-
 
 @app.route("/programming")
 def programming():
-    if "user_name" not in session:
+    if "user_id" not in session:
         return redirect("/login")
 
-    log_activity("Visited Programming")
     return render_template("programming.html")
-
-
+    
 @app.route("/communication")
 def communication():
-    if "user_name" not in session:
+    if "user_id" not in session:
         return redirect("/login")
-
-    log_activity("Visited Communication")
     return render_template("communication.html")
-
 
 @app.route("/speaking")
 def speaking():
@@ -395,58 +645,168 @@ def quiz():
     if "user_id" not in session:
         return redirect("/login")
 
+    topics = [
+        "C Programming",
+        "Python",
+        "Java",
+        "HTML & CSS",
+        "Computer Basics",
+        "Communication Skills"
+    ]
+
     if request.method == "POST":
-        answers = {
-            "q1": "a",
-            "q2": "b",
-            "q3": "b",
-            "q4": "c",
-            "q5": "a",
-            "q6": "a",
-            "q7": "b",
-            "q8": "b",
-            "q9": "a",
-            "q10": "b"
-        }
 
-        score = 0
+        # Start a new quiz
+        if request.form.get("action") == "start":
 
-        for question, correct_answer in answers.items():
-            if request.form.get(question) == correct_answer:
-                score += 1
-
-        db = get_db_connection()
-        cursor = db.cursor()
-
-        try:
             assessment_type = request.form.get("assessment_type")
 
-            cursor.execute("""
-                INSERT INTO quiz_results
-                (user_id, score, total_questions, assessment_type)
-                VALUES (%s, %s, %s, %s)
-            """, (
-                session["user_id"],
-                score,
-                10,
-                assessment_type
-            ))
+            db = get_db_connection()
+            cursor = db.cursor(dictionary=True)
 
-            db.commit()
+            try:
+                if assessment_type == "topic-wise":
+                    topic = request.form.get("topic")
 
-        finally:
-            cursor.close()
-            db.close()
+                    if topic not in topics:
+                        return render_template("quiz.html", topics=topics)
 
-        log_activity("Completed Skill Assessment")
+                    cursor.execute("""
+                        SELECT id, topic, question,
+                               option_a, option_b,
+                               option_c, option_d
+                        FROM quiz_questions
+                        WHERE topic = %s
+                        ORDER BY RAND()
+                        LIMIT 20
+                    """, (topic,))
 
-        return render_template(
-            "quiz.html",
-            score=score,
-            total=10
-        )
+                elif assessment_type == "mixed":
+                    cursor.execute("""
+                        SELECT id, topic, question,
+                               option_a, option_b,
+                               option_c, option_d
+                        FROM quiz_questions
+                        ORDER BY RAND()
+                        LIMIT 20
+                    """)
 
-    return render_template("quiz.html")
+                else:
+                    return render_template("quiz.html", topics=topics)
+
+                questions = cursor.fetchall()
+
+            finally:
+                cursor.close()
+                db.close()
+
+            if len(questions) != 20:
+                return "Not enough questions available."
+
+            session["quiz_question_ids"] = [
+                q["id"] for q in questions
+            ]
+            session["assessment_type"] = assessment_type
+
+            if assessment_type == "topic-wise":
+                session["selected_topic"] = topic
+
+            return render_template(
+                "quiz.html",
+                topics=topics,
+                questions=questions,
+                quiz_started=True
+            )
+
+        # Submit quiz
+        elif request.form.get("action") == "submit":
+
+            question_ids = session.get("quiz_question_ids")
+
+            if not question_ids:
+                return redirect("/quiz")
+
+            db = get_db_connection()
+            cursor = db.cursor(dictionary=True)
+
+            try:
+                placeholders = ",".join(["%s"] * len(question_ids))
+
+                cursor.execute(
+                    f"""
+                    SELECT id, topic, correct_answer, explanation
+                    FROM quiz_questions
+                    WHERE id IN ({placeholders})
+                    """,
+                    tuple(question_ids)
+                )
+
+                answer_rows = cursor.fetchall()
+
+                answer_key = {
+                    row["id"]: row for row in answer_rows
+                }
+
+                score = 0
+                wrong_topics = set()
+
+                for qid in question_ids:
+                    correct = answer_key.get(qid)
+
+                    if not correct:
+                        continue
+
+                    selected = request.form.get(f"q_{qid}", "").lower()
+                    actual = correct["correct_answer"].strip().lower()
+
+                    if selected == actual:
+                        score += 1
+                    else:
+                        wrong_topics.add(correct["topic"])
+
+                assessment_type = session.get(
+                    "assessment_type", "mixed"
+                )
+
+                if assessment_type == "topic-wise":
+                    assessment_type = (
+                        "topic-wise: " +
+                        session.get("selected_topic", "")
+                    )
+
+                cursor.execute("""
+                    INSERT INTO quiz_results
+                    (user_id, score, total_questions, assessment_type)
+                    VALUES (%s, %s, %s, %s)
+                """, (
+                    session["user_id"],
+                    score,
+                    20,
+                    assessment_type
+                ))
+
+                db.commit()
+
+            finally:
+                cursor.close()
+                db.close()
+
+            session.pop("quiz_question_ids", None)
+            session.pop("assessment_type", None)
+            session.pop("selected_topic", None)
+
+            log_activity("Completed Skill Assessment")
+
+            return render_template(
+                "quiz.html",
+                topics=topics,
+                score=score,
+                total=20,
+                wrong_topics=list(wrong_topics),
+                completed=True
+            )
+
+    return render_template("quiz.html", topics=topics)
 
 
 if __name__ == "__main__":

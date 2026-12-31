@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify OTP | YouthSkills</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='login.css') }}">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <a href="/" class="logo">YouthSkills</a>
+        <a href="/" class="home-link">Home</a>
+    </header>
+
+    <main class="login-container">
+
+        <div class="welcome-section">
+            <p class="tag">EMAIL VERIFICATION</p>
+
+            <h1>
+                Verify Your
+                <span>Email Address.</span>
+            </h1>
+
+            <p>
+                We have sent a verification code to your
+                registered email address.
+            </p>
+        </div>
+
+        <div class="login-card">
+
+            <h2>Enter OTP</h2>
+
+            <p class="subtitle">
+                Enter the 6-digit code sent to your email.
+            </p>
+
+            <form action="/verify-otp" method="POST">
+
+                <label>Verification Code</label>
+
+                <input
+                    type="text"
+                    name="otp"
+                    placeholder="Enter 6-digit OTP"
+                    maxlength="6"
+                    pattern="[0-9]{6}"
+                    inputmode="numeric"
+                    required
+                >
+
+                <button type="submit">
+                    Verify OTP →
+                </button>
+
+            </form>
+
+            <p class="register-text">
+                <a href="/forgot-password">Request New OTP</a>
+            </p>
+
+        </div>
+
+    </main>
+
+    {% if error %}
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        Swal.fire({
+            icon: 'error',
+            title: 'OTP Verification Failed',
+            text: {{ error | tojson }},
+            confirmButtonColor: '#8B5CF6'
+        });
+    </script>
+    {% endif %}
+
+</body>
+</html>

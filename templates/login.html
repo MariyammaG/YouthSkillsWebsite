@@ -3,35 +3,122 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Login</title>
-    <link rel="stylesheet" href="{{url_for('static',filename='style.css')}}">
+
+    <title>Login | YouthSkills</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='login.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
+
 <body>
 
-    <h1>Welcome Back!</h1>
-    <p>Login to Youth Skills Development Platform</p>
+    <header class="navbar">
+        <a href="/" class="logo">YouthSkills</a>
+        <a href="/" class="home-link">Home</a>
+    </header>
 
-    <form action="/login" method="POST">
+    <main class="login-container">
 
-        <label>Email</label>
-        <input type="email" name="email"
-               placeholder="Enter your email" required>
+        <div class="welcome-section">
 
-        <br><br>
+            <p class="tag">WELCOME BACK</p>
 
-        <label>Password</label>
-        <input type="password" name="password"
-               placeholder="Enter your password" required>
+            <h1>
+                Continue Your
+                <span>Learning Journey.</span>
+            </h1>
 
-        <br><br>
+            <p>
+                Login to YouthSkills and continue developing
+                your skills, improving your confidence and
+                exploring internship opportunities.
+            </p>
 
-        <button type="submit">Login</button>
+        </div>
 
-    </form>
+        <div class="login-card">
 
-    <p>Don't have an account?
-       <a href="/register">Register</a>
-    </p>
+            <h2>Welcome Back!</h2>
+
+            <p class="subtitle">Login to your account</p>
+
+            <form action="/login" method="POST">
+
+                <label>Email Address</label>
+
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="Enter your registered email"
+                    required
+                >
+
+                <label>Password</label>
+
+                <input
+                    type="password"
+                    name="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    required
+                >
+
+                <div class="show-password">
+                    <input
+                        type="checkbox"
+                        id="showPassword"
+                        onclick="togglePassword()"
+                    >
+
+                    <label for="showPassword">
+                        Show Password
+                    </label>
+                </div>
+
+                <div class="forgot">
+                    <a href="/forgot-password">
+                        Forgot Password?
+                    </a>
+                </div>
+
+                <button type="submit">
+                    Login →
+                </button>
+
+            </form>
+
+            <p class="register-text">
+                Don't have an account?
+                <a href="/register">Register</a>
+            </p>
+
+        </div>
+
+    </main>
+
+    <script>
+        function togglePassword() {
+            const password =
+                document.getElementById("password");
+
+            if (password.type === "password") {
+                password.type = "text";
+            } else {
+                password.type = "password";
+            }
+        }
+
+        {% if error %}
+        Swal.fire({
+            icon: 'error',
+            title: 'Login Failed!',
+            text: '{{ error }}',
+            confirmButtonColor: '#8B5CF6'
+        });
+        {% endif %}
+    </script>
 
 </body>
 </html>
